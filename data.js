@@ -92,18 +92,18 @@ window.IPL_DATA = {
           photoUrl: "Sai sudharshan.png"
         },
         {
-          name: "Phil Salt",
-          role: "WK",
-          retentionPrice: 16,
+          name: "Cameron Green",
+          role: "AR",
+          retentionPrice: 12,
           fantasyPoints: 0, // No fantasy-points value provided yet
-          photoUrl: "Phil Salt.png"
+          photoUrl: "Cameron Green.png"
         },
         {
-          name: "Arshdeep Singh",
+          name: "Bhuvneshwar Kumar",
           role: "BOWL",
-          retentionPrice: 12.5,
-          fantasyPoints: 793,
-          photoUrl: "Arshdeep Singh.png"
+          retentionPrice: 6.5,
+          fantasyPoints: 0,
+          photoUrl: "Bhuvneshwar Kumar.png"
         }
       ]
     },
@@ -307,13 +307,6 @@ window.IPL_DATA = {
           retentionPrice: 31,
           fantasyPoints: 942,
           photoUrl: "Virat Kohli in RCB Jersey.png"
-        },
-        {
-          name: "Hardik Pandya",
-          role: "AR",
-          retentionPrice: 25.5,
-          fantasyPoints: 867,
-          photoUrl: "Hardik Pandya in RCB Jersey.png"
         },
         {
           name: "Rajat Patidar",
