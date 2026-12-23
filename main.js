@@ -376,7 +376,9 @@ function buildHeroLineup() {
       return [];
     }
 
-    return [{ ...player, team }];
+    const captain = team.players.find((p) => p.captain);
+    const chosen = captain && captain.photoUrl ? captain : player;
+    return [{ name: chosen.name, photoUrl: chosen.photoUrl, team }];
   });
   const midpoint = Math.ceil(featuredPlayers.length / 2);
   const renderPlayer = ({ name, photoUrl, team }, layer) => `
