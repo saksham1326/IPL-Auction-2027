@@ -329,7 +329,10 @@ function buildScoreboard() {
   const board = document.getElementById("scoreboard-grid");
   if (!board) return;
 
-  const teams = [...window.IPL_DATA.teams].sort((a, b) => a.name.localeCompare(b.name));
+  const teams = [...window.IPL_DATA.teams].sort((a, b) => {
+    const diff = (b.leaderboardPoints || 0) - (a.leaderboardPoints || 0);
+    return diff !== 0 ? diff : a.name.localeCompare(b.name);
+  });
   const rows = teams.map((team, index) => {
     const logo = team.logoUrl
       ? `<img class="leaderboard-team-logo" src="${team.logoUrl}" alt="" loading="eager" decoding="async">`
