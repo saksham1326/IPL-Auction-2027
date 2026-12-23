@@ -816,7 +816,6 @@ async function loadSupabaseData() {
   try {
     const headers = {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
     };
     const [teamsRes, playersRes] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/teams?select=*&order=id.asc`, { headers }),
