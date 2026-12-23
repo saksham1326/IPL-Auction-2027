@@ -40,6 +40,9 @@ create policy "Public read teams" on public.teams for select using (true);
 drop policy if exists "Public read players" on public.players;
 create policy "Public read players" on public.players for select using (true);
 
+grant usage on schema public to anon, authenticated;
+grant select on public.teams, public.players to anon, authenticated;
+
 -- Seed Teams
 insert into public.teams (id, name, code, owners, primary_color, secondary_color, logo_url, purse_total, leaderboard_points)
 values

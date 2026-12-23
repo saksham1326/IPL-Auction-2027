@@ -845,7 +845,10 @@ async function loadSupabaseData() {
     const teams = dbTeams.map((t) => {
       const players = playersByTeam[t.id] || [];
       const totalSpent = players.reduce((s, p) => s + p.retentionPrice, 0);
-      const totalFantasyPoints = players.reduce((s, p) => s + p.fantasyPoints, 0);
+      const top11Points = [...players]
+        .sort((a, b) => b.fantasyPoints - a.fantasyPoints)
+        .slice(0, 11)
+        .reduce((s, p) => s + p.fantasyPoints, 0);
       const purseTotal = Number(t.purse_total) || 120;
       return {
         id: t.id,
@@ -856,18 +859,15 @@ async function loadSupabaseData() {
         secondaryColor: t.secondary_color,
         logoUrl: t.logo_url || "",
         purseTotal,
-        leaderboardPoints: Number(t.leaderboard_points) || 0,
+        leaderboardPoints: top11Points,
         players,
         totalSpent,
         purseRemaining: Math.round((purseTotal - totalSpent) * 100) / 100,
-        totalFantasyPoints,
+        totalFantasyPoints: top11Points,
       };
     });
 
-    const sortedTeams = [...teams].sort((a, b) => {
-      const diff = b.leaderboardPoints - a.leaderboardPoints;
-      return diff !== 0 ? diff : b.totalFantasyPoints - a.totalFantasyPoints;
-    });
+    const sortedTeams = [...teams].sort((a, b) => b.leaderboardPoints - a.leaderboardPoints);
     sortedTeams.forEach((t, i) => {
       t.rank = i + 1;
     });
