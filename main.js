@@ -833,11 +833,13 @@ async function loadSupabaseData() {
     const playersByTeam = {};
     dbPlayers.forEach((p) => {
       if (!playersByTeam[p.team_id]) playersByTeam[p.team_id] = [];
+      const basePts = Number(p.fantasy_points) || 0;
+      const multiplier = p.captain ? 2 : p.vice_captain ? 1.5 : 1;
       playersByTeam[p.team_id].push({
         name: p.name,
         role: p.role,
         retentionPrice: Number(p.retention_price) || 0,
-        fantasyPoints: Number(p.fantasy_points) || 0,
+        fantasyPoints: Math.round(basePts * multiplier * 100) / 100,
         photoUrl: p.photo_url || "",
         retained: !!p.retained,
         captain: !!p.captain,
