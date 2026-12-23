@@ -1,4 +1,4 @@
-﻿/**
+/**
  * main.js — IPL Fantasy Auction 2027
  * ====================================
  * Orchestrates all JS for the single-page site:
@@ -36,7 +36,7 @@ const HERO_FEATURED_PLAYERS = [
   { teamId: "srh", name: "Shreyas Iyer", photoUrl: "Shreyas Iyer in SRH Orange and Black.png" },
   { teamId: "mi", name: "Abhishek Sharma", photoUrl: "Abhishek Sharma in MI.png" },
   { teamId: "kkr", name: "Heinrich Klaasen", photoUrl: "Heinrich Klaasen in KKR Purple.png" },
-  { teamId: "csk", name: "Vaibhav Sooryavanshi", photoUrl: "CSK Cricket Player Studio Portrait.png" },
+  { teamId: "csk", name: "Vaibhav Sooryavanshi", photoUrl: "Vaibhav Sooryavanshi.png" },
 ];
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -94,14 +94,25 @@ function buildPlayerSpotlight(player, index, team) {
       ? role.icons.map((src) => `<img class="role-icon" src="${src}" alt="" aria-hidden="true" decoding="async">`).join("")
       : player.role;
   const portrait = player.photoUrl
-    ? `<img class="player-cutout" src="${player.photoUrl}" alt="" loading="lazy" decoding="async">`
+    ? `<img class="player-cutout" src="${player.photoUrl}" alt="" loading="eager" decoding="async">`
     : "";
   const logo = team.logoUrl
-    ? `<img class="team-logo-image" src="${team.logoUrl}" alt="${team.name} logo" loading="lazy" decoding="async">`
+    ? `<img class="team-logo-image" src="${team.logoUrl}" alt="${team.name} logo" loading="eager" decoding="async">`
     : `<span class="team-logo-placeholder" aria-hidden="true">${team.code}</span>`;
 
+  const leadershipClass = player.captain ? "is-captain" : player.viceCaptain ? "is-vice-captain" : "";
+  const leadershipBadge = player.captain
+    ? `<span class="leadership-badge leadership-badge--c" aria-label="Captain">C</span>`
+    : player.viceCaptain
+      ? `<span class="leadership-badge leadership-badge--vc" aria-label="Vice-Captain">VC</span>`
+      : "";
+
   return /* html */ `
-    <article class="player-spotlight ${portraitClass}" data-index="${index}" style="--reel-delay:${revealRank * 140}ms">
+    <article class="player-spotlight ${portraitClass} ${leadershipClass}" data-index="${index}" style="--reel-delay:${revealRank * 140}ms" onclick="this.classList.toggle('is-flipped')">
+      <div class="spotlight-pts-back" aria-label="Fantasy points">
+        <span class="spotlight-pts-value">${player.fantasyPoints ?? 0} pts</span>
+        <span class="spotlight-pts-label">${player.name}</span>
+      </div>
       <div class="player-visual" aria-hidden="true"></div>
       <div class="spotlight-beams" aria-hidden="true"></div>
       <div class="player-figure" aria-hidden="true">
@@ -115,6 +126,7 @@ function buildPlayerSpotlight(player, index, team) {
       </div>
       <div class="spotlight-topline">
         <span class="role-badge" aria-label="${role.label}">${roleContent}</span>
+        ${leadershipBadge}
       </div>
       <span class="spotlight-team-code" aria-hidden="true">${team.code}</span>
       <div class="spotlight-content">
@@ -131,20 +143,17 @@ function buildPlayerSpotlight(player, index, team) {
  * @param {Object} team - Team data object (with pre-computed totalSpent and purseRemaining).
  * @returns {string} HTML string for the team-summary element.
  */
-function buildTeamSummary(team) {
+function buildTeamSummary(team, retainedCount) {
+  const count = typeof retainedCount === "number" ? retainedCount : team.players.length;
   return /* html */ `
     <div class="team-summary">
       <div class="summary-box">
         <span class="summary-label">Players</span>
-        <span class="summary-value">${team.players.length}</span>
+        <span class="summary-value">${count}</span>
       </div>
       <div class="summary-box">
         <span class="summary-label">Spent</span>
         <span class="summary-value">&#8377;${team.totalSpent.toFixed(1)}Cr</span>
-      </div>
-      <div class="summary-box">
-        <span class="summary-label">Purse Left</span>
-        <span class="summary-value purse-remaining">&#8377;${team.purseRemaining.toFixed(1)}Cr</span>
       </div>
     </div>`;
 }
@@ -170,8 +179,9 @@ function buildTeamSections() {
     section.style.setProperty("--team-primary", team.primaryColor);
     section.style.setProperty("--team-secondary", team.secondaryColor);
 
-    // Build player cards HTML
-    const spotlightsHtml = team.players
+    // Build player cards HTML (retained players only on Retentions page)
+    const retainedPlayers = team.players.filter((player) => player.retained);
+    const spotlightsHtml = retainedPlayers
       .map((player, i) => buildPlayerSpotlight(player, i, team))
       .join("");
     const teamHeaderMark = team.logoUrl
@@ -187,7 +197,7 @@ function buildTeamSections() {
           <span class="team-owner-badge">${team.owners.join(" &amp; ")}</span>
         </div>
       </div>
-      <div class="players-grid${team.players.length === 2 ? " players-grid--two" : ""}">
+      <div class="players-grid${retainedPlayers.length === 2 ? " players-grid--two" : ""}">
         ${spotlightsHtml}
       </div>
       ${buildTeamSummary(team)}`;
@@ -290,7 +300,7 @@ function buildTeamDirectory() {
     button.style.setProperty("--team-secondary", team.secondaryColor);
 
     const logo = team.logoUrl
-      ? `<img class="team-select__logo" src="${team.logoUrl}" alt="" loading="lazy" decoding="async">`
+      ? `<img class="team-select__logo" src="${team.logoUrl}" alt="" loading="eager" decoding="async">`
       : `<span class="team-select__code" aria-hidden="true">${team.code}</span>`;
     button.innerHTML = `${logo}<span class="team-select__name">${team.name}</span>`;
     button.addEventListener("click", () => {
@@ -322,7 +332,7 @@ function buildScoreboard() {
   const teams = [...window.IPL_DATA.teams].sort((a, b) => a.name.localeCompare(b.name));
   const rows = teams.map((team, index) => {
     const logo = team.logoUrl
-      ? `<img class="leaderboard-team-logo" src="${team.logoUrl}" alt="" loading="lazy" decoding="async">`
+      ? `<img class="leaderboard-team-logo" src="${team.logoUrl}" alt="" loading="eager" decoding="async">`
       : `<span class="leaderboard-team-code" aria-hidden="true">${team.code}</span>`;
     const points = Number.isFinite(team.leaderboardPoints) ? team.leaderboardPoints : 0;
 
@@ -799,11 +809,83 @@ function applyStaticFallback() {
    MAIN ENTRY POINT
    ───────────────────────────────────────────────────────────────────────────── */
 
+const SUPABASE_URL = "https://iqigtsvpooajuitekpwj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_l5tNQN9fgwKLb8G5UHnQOw_VOt_JBXE";
+
+async function loadSupabaseData() {
+  try {
+    const headers = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+    };
+    const [teamsRes, playersRes] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/teams?select=*&order=id.asc`, { headers }),
+      fetch(`${SUPABASE_URL}/rest/v1/players?select=*&order=id.asc`, { headers }),
+    ]);
+    if (!teamsRes.ok || !playersRes.ok) return;
+
+    const dbTeams = await teamsRes.json();
+    const dbPlayers = await playersRes.json();
+    if (!Array.isArray(dbTeams) || dbTeams.length === 0) return;
+
+    const playersByTeam = {};
+    dbPlayers.forEach((p) => {
+      if (!playersByTeam[p.team_id]) playersByTeam[p.team_id] = [];
+      playersByTeam[p.team_id].push({
+        name: p.name,
+        role: p.role,
+        retentionPrice: Number(p.retention_price) || 0,
+        fantasyPoints: Number(p.fantasy_points) || 0,
+        photoUrl: p.photo_url || "",
+        retained: !!p.retained,
+        captain: !!p.captain,
+        viceCaptain: !!p.vice_captain,
+      });
+    });
+
+    const teams = dbTeams.map((t) => {
+      const players = playersByTeam[t.id] || [];
+      const totalSpent = players.reduce((s, p) => s + p.retentionPrice, 0);
+      const totalFantasyPoints = players.reduce((s, p) => s + p.fantasyPoints, 0);
+      const purseTotal = Number(t.purse_total) || 120;
+      return {
+        id: t.id,
+        name: t.name,
+        code: t.code,
+        owners: Array.isArray(t.owners) ? t.owners : [],
+        primaryColor: t.primary_color,
+        secondaryColor: t.secondary_color,
+        logoUrl: t.logo_url || "",
+        purseTotal,
+        leaderboardPoints: Number(t.leaderboard_points) || 0,
+        players,
+        totalSpent,
+        purseRemaining: Math.round((purseTotal - totalSpent) * 100) / 100,
+        totalFantasyPoints,
+      };
+    });
+
+    const sortedTeams = [...teams].sort((a, b) => {
+      const diff = b.leaderboardPoints - a.leaderboardPoints;
+      return diff !== 0 ? diff : b.totalFantasyPoints - a.totalFantasyPoints;
+    });
+    sortedTeams.forEach((t, i) => {
+      t.rank = i + 1;
+    });
+
+    window.IPL_DATA = { teams, sortedTeams };
+  } catch (err) {
+    console.warn("Supabase fetch failed, using local data.js fallback:", err);
+  }
+}
+
 /**
  * Main initialisation — called after DOMContentLoaded.
  * Runs builders, then kicks off animations in dependency order.
  */
-function init() {
+async function init() {
+  await loadSupabaseData();
+
   // Guard: data must be present
   if (!window.IPL_DATA || !window.IPL_DATA.teams) {
     console.error("main.js: window.IPL_DATA not found. Ensure data.js is loaded first.");
