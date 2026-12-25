@@ -254,6 +254,13 @@ window.IPL_DATA = {
           "retentionPrice": 2,
           "fantasyPoints": 0,
           "photoUrl": "Nahid Rana.png"
+        },
+        {
+          "name": "Suryansh Shedge",
+          "role": "AR",
+          "retentionPrice": 1,
+          "fantasyPoints": 0,
+          "photoUrl": "Suryansh Shedge.png"
         }
       ],
       "totalSpent": 119,
@@ -355,10 +362,17 @@ window.IPL_DATA = {
           "retentionPrice": 2,
           "fantasyPoints": 0,
           "photoUrl": "Harpreet Brar.png"
+        },
+        {
+          "name": "Anrich Nortje",
+          "role": "BOWL",
+          "retentionPrice": 0.5,
+          "fantasyPoints": 0,
+          "photoUrl": "Anrich Nortje.png"
         }
       ],
-      "totalSpent": 119.5,
-      "purseRemaining": 0.5,
+      "totalSpent": 120,
+      "purseRemaining": 0,
       "totalFantasyPoints": 0,
       "maxFantasyPoints": 0
     },
