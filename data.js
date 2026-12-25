@@ -132,10 +132,17 @@ window.IPL_DATA = {
           "retentionPrice": 4,
           "fantasyPoints": 0,
           "photoUrl": "Harshit Rana.png"
+        },
+        {
+          "name": "Nandre Burger",
+          "role": "BOWL",
+          "retentionPrice": 1,
+          "fantasyPoints": 0,
+          "photoUrl": "Nandre Burger.png"
         }
       ],
-      "totalSpent": 119,
-      "purseRemaining": 1,
+      "totalSpent": 120,
+      "purseRemaining": 0,
       "totalFantasyPoints": 0,
       "maxFantasyPoints": 0
     },

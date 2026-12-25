@@ -82,6 +82,7 @@ values
   ('gt', 'Lungi Ngidi', 'BOWL', 4, 0, 'Lungi Ngidi.png', false, false, false),
   ('gt', 'Tushar Deshpande', 'BOWL', 2, 0, 'Tushar Deshpande.png', false, false, false),
   ('gt', 'Harshit Rana', 'AR', 4, 0, 'Harshit Rana.png', false, false, false),
+  ('gt', 'Nandre Burger', 'BOWL', 1, 0, 'Nandre Burger.png', false, false, false),
   ('dc', 'Sai Sudharsan', 'BAT', 18.5, 0, 'Sai sudharshan.png', true, true, false),
   ('dc', 'Cameron Green', 'AR', 12, 0, 'Cameron Green.png', true, false, false),
   ('dc', 'Bhuvneshwar Kumar', 'BOWL', 6.5, 0, 'Bhuvneshwar Kumar.png', true, false, false),
